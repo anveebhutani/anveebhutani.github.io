@@ -1,0 +1,48 @@
+{
+  "name": "anveebhutani.com",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "payload migrate && next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
+    "seed": "payload run src/seed/index.ts",
+    "payload": "payload",
+    "generate": "payload generate:types && payload generate:importmap"
+  },
+  "dependencies": {
+    "@fontsource-variable/libre-caslon-condensed": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@payloadcms/db-postgres": "^3.97.0",
+    "@payloadcms/email-resend": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/richtext-lexical": "^3.97.0",
+    "@payloadcms/storage-vercel-blob": "^3.97.0",
+    "@payloadcms/ui": "^3.97.0",
+    "@vercel/analytics": "^2.0.1",
+    "d3-geo": "^3.1.2",
+    "graphql": "^16.15.0",
+    "next": "^16.5.3",
+    "payload": "^3.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
