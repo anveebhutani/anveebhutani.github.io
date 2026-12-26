@@ -5,7 +5,7 @@ import { type ReactNode, useState } from 'react'
 export type FilterItem = { id: string; text: string; source: string; date: string; card: ReactNode }
 type Props = { items: FilterItem[]; noun: [one: string, many: string]; sourceLabel: string; search?: boolean; gridClass: string }
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 24
 
 /** A grid with search, a source menu, sorting and "Load more". Every card is in the page, so search engines see them all. */
 export function Filtered({ items, noun, sourceLabel, search, gridClass }: Props) {

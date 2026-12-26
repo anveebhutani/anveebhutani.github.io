@@ -13,10 +13,10 @@ export type Category = { slug: string; name: string; description: string }
 type Publication = { name: string; logo?: string }
 type Location = { name: string; latitude: number; longitude: number }
 type Article = {
-  id: string; headline: string; url: string; description: string; publication: string; date: string; monthOnly?: boolean
+  id: string; headline: string; url: string; description?: string; publication: string; date: string; monthOnly?: boolean; liveUpdate?: boolean
   categories: string[]; locations?: string[]; image?: string; imageUrl?: string; featured?: boolean; published?: boolean
 }
-type Video = { id: string; title: string; url: string; network: string; date: string; kind: string; description: string; duration?: string; thumbnail?: string }
+type Video = { id: string; title: string; url: string; network: string; date: string; kind: string; description?: string; duration?: string; thumbnail?: string; imageUrl?: string }
 type Social = { id: string; title: string; url: string; platform: string; date: string; thumbnail?: string }
 type Reading = { id: string; title: string; author: string; publisher?: string; url: string; note?: string }
 type Fact = { title: string; detail?: string }
@@ -92,7 +92,7 @@ const getLocations = cache(() => new Map(read<Location[]>('locations.json').map(
 const getArticles = cache(() => {
   const slugs = new Set(getCategories().map(({ slug }) => slug))
   const seen = new Map<string, string>()
-  const articles = readFolder<Article>('articles', ['headline', 'url', 'description', 'publication', 'date', 'categories'])
+  const articles = readFolder<Article>('articles', ['headline', 'url', 'publication', 'date', 'categories'])
   for (const article of articles) {
     const file = `articles/${article.id}.json`
     const fail = checkEntry(file, article, [])
@@ -111,7 +111,8 @@ export const formatDate = (value: string, monthOnly?: boolean) =>
 const toStory = (article: Article) => ({
   id: article.id,
   headline: article.headline,
-  description: article.description,
+  description: article.description || '',
+  liveUpdate: Boolean(article.liveUpdate),
   url: article.url,
   publication: article.publication,
   logo: getPublications().get(article.publication)?.logo || null,
@@ -151,11 +152,11 @@ export const getSocial = cache((): Clip[] =>
 )
 
 export const getVideos = cache((): Clip[] =>
-  readFolder<Video>('videos', ['title', 'url', 'network', 'date', 'description']).map((video) => {
+  readFolder<Video>('videos', ['title', 'url', 'network', 'date']).map((video) => {
     const embed = getVideoEmbed(video.url)
     return {
       id: video.id, title: video.title, url: video.url, date: video.date, dateLabel: formatDate(video.date), source: video.network,
-      shape: 'wide', embed: embed?.src || null, thumbnail: video.thumbnail || embed?.thumbnail || null,
+      shape: 'wide', embed: embed?.src || null, thumbnail: video.thumbnail || video.imageUrl || embed?.thumbnail || null,
       description: video.description, duration: video.duration || undefined, kind: video.kind,
     }
   }),

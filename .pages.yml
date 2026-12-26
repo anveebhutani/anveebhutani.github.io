@@ -23,7 +23,7 @@ content:
     fields:
       - { name: headline, label: Headline, type: string, required: true }
       - { name: url, label: Link to the story, type: string, required: true, pattern: '^https?://.+' }
-      - { name: description, label: Description, type: text, required: true, description: One or two sentences., options: { maxlength: 400 } }
+      - { name: description, label: Description, type: text, description: 'Optional, one or two sentences.', options: { maxlength: 400 } }
       - { name: publication, label: Publication, type: reference, required: true, options: { collection: publications, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
       - { name: date, label: Publication date, type: date, required: true }
       - { name: monthOnly, label: Show only the month and year, type: boolean, default: false }
@@ -31,6 +31,7 @@ content:
       - { name: locations, label: Reported from, type: reference, description: Puts the story on the map., options: { collection: locations, multiple: true, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
       - { name: image, label: Picture, type: image }
       - { name: imageUrl, label: Or a link to the publisher’s picture, type: string, pattern: '^https?://.+' }
+      - { name: liveUpdate, label: Short live-coverage post, type: boolean, default: false, description: 'Labels the story, and keeps it out of “Latest reporting” on the homepage.' }
       - { name: featured, label: Feature on the homepage, type: boolean, default: false, description: The homepage shows the 5 most recent featured stories. }
       - { name: published, label: Show on the site, type: boolean, default: true, description: 'Hidden stories can still be seen in the public GitHub repository.' }
 
@@ -51,9 +52,10 @@ content:
       - { name: network, label: 'Network, publication or channel', type: string, required: true }
       - { name: date, label: Date, type: date, required: true }
       - { name: kind, label: Type, type: select, required: true, default: TV appearance, options: { values: [TV appearance, Online video, Panel or event] } }
-      - { name: description, label: Description, type: text, required: true }
+      - { name: description, label: Description, type: text }
       - { name: duration, label: Length, type: string, pattern: '^(\d+:)?\d{1,2}:\d{2}$', description: 'Optional, for example 4:32' }
       - { name: thumbnail, label: Picture, type: image, description: 'Landscape, 16:9. YouTube videos use their own picture if this is empty.' }
+      - { name: imageUrl, label: Or a link to the publisher’s picture, type: string, pattern: '^https?://.+' }
 
   - name: social
     label: Social media

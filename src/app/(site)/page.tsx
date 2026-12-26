@@ -7,7 +7,6 @@ import { getCategories, getFeatured, getMapPlaces, getProfile, getSocial, getSto
 import { siteUrl } from '@/lib/env'
 import { jsonLd, pageMeta } from '@/lib/meta'
 
-
 export function generateMetadata(): Metadata {
   const profile = getProfile()
   return { ...pageMeta(profile.name, profile.intro, '/'), title: { absolute: `${profile.name}, ${profile.role}` } }
@@ -16,7 +15,7 @@ export function generateMetadata(): Metadata {
 export default function Home() {
   const profile = getProfile()
   const [lead, ...others] = getFeatured()
-  const latest = getStories().slice(0, 6)
+  const latest = getStories().filter((story) => !story.liveUpdate).slice(0, 6)
   const videos = getVideos().slice(0, 3)
   const social = getSocial().slice(0, 3)
 

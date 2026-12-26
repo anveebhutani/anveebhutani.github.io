@@ -6,6 +6,7 @@ export function Source({ story }: { story: Story }) {
     <p className="source">
       {story.logo ? <img src={story.logo} alt={story.publication} className="source-logo" loading="lazy" /> : <span>{story.publication}</span>}
       <time dateTime={story.date.slice(0, 10)}>{story.dateLabel}</time>
+      {story.liveUpdate && <span className="live-update">Live coverage</span>}
     </p>
   )
 }
@@ -26,7 +27,7 @@ export function StoryCard({ story, level = 2, lead }: { story: Story; level?: 2 
             <span className="sr-only"> (opens {story.publication} in a new tab)</span>
           </a>
         </Heading>
-        <p>{story.description}</p>
+        {story.description && <p>{story.description}</p>}
         <Source story={story} />
       </div>
     </article>
