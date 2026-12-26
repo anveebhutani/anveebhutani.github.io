@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { clusterPins, type Pin } from '../src/lib/cluster'
 import { getInstagramEmbed, getVideoEmbed } from '../src/lib/embeds'
-import { isHttpUrl } from '../src/lib/fields'
+import { checkEntry, getCategories, getStories } from '../src/lib/data'
 
 test('YouTube links in every common form play on the site', () => {
   for (const url of [
@@ -25,9 +25,18 @@ test('Instagram posts and Reels are recognised, profiles are not', () => {
   assert.equal(getInstagramEmbed('https://www.instagram.com/someone/'), null)
 })
 
-test('only web links are accepted', () => {
-  assert.equal(isHttpUrl('https://example.com'), true)
-  assert.equal(isHttpUrl('javascript:alert(1)'), false)
+test('mistakes in content files are explained', () => {
+  const check = (entry: object) => () => checkEntry('articles/x.json', { url: 'https://example.com', date: '2026-03-31', ...entry }, ['url', 'date'])
+  assert.doesNotThrow(check({}))
+  assert.throws(check({ url: '' }), /content\/articles\/x\.json: “url” is empty/)
+  assert.throws(check({ url: 'javascript:alert(1)' }), /https/)
+  assert.throws(check({ date: '31/03/2026' }), /2026-03-31/)
+})
+
+test('the content in this repository is valid, and hidden stories stay hidden', () => {
+  assert.ok(getCategories().length)
+  assert.ok(getStories().length)
+  assert.ok(getStories().every(({ id }) => id !== 'oxford-staff-sexual-misconduct'))
 })
 
 test('nearby map pins merge and each story counts once', () => {

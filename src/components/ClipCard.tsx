@@ -14,7 +14,7 @@ export function ClipCard({ clip, level = 3 }: { clip: Clip; level?: 2 | 3 }) {
     <span className="clip-cover">
       <span className="sr-only">{clip.embed ? 'Play: ' : 'Watch on the original site: '}</span>
       <span className="clip-cover-title">{clip.title}</span>
-      {clip.thumbnail && <Picture src={clip.thumbnail.src} alt={clip.thumbnail.alt} />}
+      {clip.thumbnail && <Picture src={clip.thumbnail} />}
       {clip.embed && (
         <svg className="clip-play" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" /><path d="M19 15v18l15-9z" /></svg>
       )}
@@ -26,7 +26,7 @@ export function ClipCard({ clip, level = 3 }: { clip: Clip; level?: 2 | 3 }) {
       {clip.duration && <span className="clip-duration"><span className="sr-only"> Length </span>{clip.duration}</span>}
     </span>
   )
-  const link = { href: clip.url, target: '_blank', rel: 'noopener', 'data-track': 'Video click', 'data-label': clip.title }
+  const link = { href: clip.url, target: '_blank', rel: 'noopener' }
 
   return (
     <article className={`clip clip-${clip.shape}`}>
@@ -34,8 +34,6 @@ export function ClipCard({ clip, level = 3 }: { clip: Clip; level?: 2 | 3 }) {
         <button
           type="button"
           className="clip-open"
-          data-track="Video play"
-          data-label={clip.title}
           onClick={() => {
             setOpen(true)
             dialog.current?.showModal()

@@ -1,193 +1,162 @@
-import config from '@payload-config'
-import { getPayload, type Where } from 'payload'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { cache } from 'react'
-import type { Article, Category, Media, SocialPost, Video } from '@/payload-types'
 import { getInstagramEmbed, getVideoEmbed } from './embeds'
 
-export const PAGE_SIZE = 12
+/*
+ * Reads everything in /content while the site is being built. A mistake in a file stops
+ * the build with a message that names the file, and the live site stays as it was.
+ */
 
-export const payloadClient = () => getPayload({ config })
+type Entry = Record<string, unknown>
+export type Category = { slug: string; name: string; description: string }
+type Publication = { name: string; logo?: string }
+type Location = { name: string; latitude: number; longitude: number }
+type Article = {
+  id: string; headline: string; url: string; description: string; publication: string; date: string; monthOnly?: boolean
+  categories: string[]; locations?: string[]; image?: string; imageUrl?: string; featured?: boolean; published?: boolean
+}
+type Video = { id: string; title: string; url: string; network: string; date: string; kind: string; description: string; duration?: string; thumbnail?: string }
+type Social = { id: string; title: string; url: string; platform: string; date: string; thumbnail?: string }
+type Reading = { id: string; title: string; author: string; publisher?: string; url: string; note?: string }
+type Fact = { title: string; detail?: string }
+type Profile = { name: string; role: string; intro: string; photo: string; photoDescription: string; email: string; links?: { label: string; url: string }[] }
+type About = {
+  biography: string; experience?: Fact[]; education?: Fact[]; languages?: Fact[]; regions?: string; awards?: Fact[]
+  bookHeading?: string; bookText?: string
+}
 
-// Every public query runs with visitor permissions, so drafts can never leak.
-const asVisitor = { overrideAccess: false } as const
+const root = path.join(process.cwd(), 'content')
+const RESERVED = ['about', 'archive', 'home', 'map', 'multimedia', 'privacy', 'reading', 'uploads', '404']
 
-export const getProfile = cache(async () => (await payloadClient()).findGlobal({ slug: 'profile', ...asVisitor }))
-export const getAbout = cache(async () => (await payloadClient()).findGlobal({ slug: 'about', ...asVisitor }))
+export function checkEntry(file: string, entry: Entry, required: string[]) {
+  const fail = (message: string): never => {
+    throw new Error(`content/${file}: ${message}`)
+  }
+  for (const key of required) {
+    const value = entry[key]
+    if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) fail(`“${key}” is empty`)
+  }
+  for (const key of ['url', 'imageUrl']) {
+    const value = entry[key]
+    if (value && !/^https?:\/\/[^\s/]+/i.test(String(value))) fail(`“${key}” must be a full web address that starts with https://`)
+  }
+  if (required.includes('date') && (!/^\d{4}-\d{2}-\d{2}$/.test(String(entry.date)) || Number.isNaN(Date.parse(String(entry.date)))))
+    fail('“date” must look like 2026-03-31')
+  return fail
+}
 
-export const getCategories = cache(async () => {
-  const payload = await payloadClient()
-  return (await payload.find({ collection: 'categories', sort: 'order', pagination: false, ...asVisitor })).docs
+function read<T>(file: string): T {
+  try {
+    return JSON.parse(readFileSync(path.join(root, file), 'utf8')) as T
+  } catch (error) {
+    throw new Error(`content/${file} can’t be read: ${error instanceof Error ? error.message : error}`)
+  }
+}
+
+function readFolder<T extends { id: string; date?: string }>(folder: string, required: string[]): T[] {
+  const entries = readdirSync(path.join(root, folder))
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => {
+      const entry = read<Entry>(`${folder}/${name}`)
+      checkEntry(`${folder}/${name}`, entry, required)
+      return { ...entry, id: name.replace(/\.json$/, '') } as unknown as T
+    })
+  return entries.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.id.localeCompare(b.id))
+}
+
+export const getProfile = cache(() => {
+  const profile = read<Profile>('profile.json')
+  checkEntry('profile.json', profile, ['name', 'role', 'intro', 'photo', 'photoDescription', 'email'])
+  profile.links?.forEach((link) => checkEntry('profile.json', link, ['label', 'url']))
+  return profile
+})
+export const getAbout = cache(() => {
+  const about = read<About>('about.json')
+  checkEntry('about.json', about, ['biography'])
+  return about
+})
+export const getCategories = cache(() => {
+  const categories = read<Category[]>('categories.json')
+  for (const category of categories) {
+    const fail = checkEntry('categories.json', category, ['slug', 'name', 'description'])
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(category.slug) || RESERVED.includes(category.slug)) fail(`“${category.slug}” can’t be used as a web address`)
+  }
+  return categories
+})
+export const getReadingList = cache(() => readFolder<Reading>('reading', ['title', 'author', 'url']))
+
+const getPublications = cache(() => new Map(read<Publication[]>('publications.json').map((item) => [item.name, item])))
+const getLocations = cache(() => new Map(read<Location[]>('locations.json').map((item) => [item.name, item])))
+
+const getArticles = cache(() => {
+  const slugs = new Set(getCategories().map(({ slug }) => slug))
+  const seen = new Map<string, string>()
+  const articles = readFolder<Article>('articles', ['headline', 'url', 'description', 'publication', 'date', 'categories'])
+  for (const article of articles) {
+    const file = `articles/${article.id}.json`
+    const fail = checkEntry(file, article, [])
+    if (!getPublications().has(article.publication)) fail(`“${article.publication}” isn’t in the list of publications`)
+    for (const slug of article.categories) if (!slugs.has(slug)) fail(`“${slug}” isn’t in the list of subjects`)
+    for (const name of article.locations || []) if (!getLocations().has(name)) fail(`“${name}” isn’t in the list of places`)
+    if (seen.has(article.url)) fail(`has the same link as ${seen.get(article.url)}`)
+    seen.set(article.url, file)
+  }
+  return articles.filter((article) => article.published !== false)
 })
 
-export const getReadingList = cache(async () => {
-  const payload = await payloadClient()
-  return (await payload.find({ collection: 'reading-list', sort: '-createdAt', pagination: false, ...asVisitor })).docs
+export const formatDate = (value: string, monthOnly?: boolean) =>
+  new Date(value).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC', ...(monthOnly ? {} : { day: 'numeric' }) })
+
+const toStory = (article: Article) => ({
+  id: article.id,
+  headline: article.headline,
+  description: article.description,
+  url: article.url,
+  publication: article.publication,
+  logo: getPublications().get(article.publication)?.logo || null,
+  date: article.date,
+  dateLabel: formatDate(article.date, article.monthOnly),
+  image: article.image || article.imageUrl || null,
+  categories: article.categories,
 })
-
-export type Filters = { q?: string; publication?: string; sort?: 'newest' | 'oldest'; page?: number }
-type SearchParams = Record<string, string | string[] | undefined>
-
-const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() || undefined
-
-export function readFilters(params: SearchParams): Filters {
-  const publication = one(params.publication)
-  return {
-    q: one(params.q)?.slice(0, 100),
-    publication: publication && /^\d{1,9}$/.test(publication) ? publication : undefined,
-    sort: one(params.sort) === 'oldest' ? 'oldest' : 'newest',
-    page: Math.min(Math.max(parseInt(one(params.page) || '1', 10) || 1, 1), 10_000),
-  }
-}
-
-export async function findArticles(filters: Filters = {}, categoryId?: number) {
-  const payload = await payloadClient()
-  const and: Where[] = []
-  if (categoryId) and.push({ categories: { in: [categoryId] } })
-  if (filters.publication) and.push({ publication: { equals: Number(filters.publication) } })
-  for (const word of filters.q?.split(/\s+/).slice(0, 8) || []) {
-    and.push({ or: [{ headline: { like: word } }, { description: { like: word } }] })
-  }
-  return payload.find({
-    collection: 'articles',
-    where: { and },
-    sort: filters.sort === 'oldest' ? 'publishedAt' : '-publishedAt',
-    limit: PAGE_SIZE,
-    page: filters.page,
-    ...asVisitor,
-  })
-}
-
-/** Publications with at least one visible story, for the filter menu. */
-export async function getPublications(categoryId?: number) {
-  const payload = await payloadClient()
-  const { docs } = await payload.find({
-    collection: 'articles',
-    where: categoryId ? { categories: { in: [categoryId] } } : {},
-    select: { publication: true },
-    pagination: false,
-    depth: 1,
-    ...asVisitor,
-  })
-  const names = new Map<number, string>()
-  for (const { publication } of docs) if (typeof publication === 'object') names.set(publication.id, publication.name)
-  return [...names].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name))
-}
-
-export async function getFeatured() {
-  const payload = await payloadClient()
-  const { docs } = await payload.find({
-    collection: 'articles', where: { featured: { equals: true } }, sort: '-publishedAt', limit: 5, ...asVisitor,
-  })
-  return docs
-}
-
-const nameOf = (value: number | { name: string }) => (typeof value === 'object' ? value.name : '')
-export const imageUrl = (media: number | Media | null | undefined) =>
-  media && typeof media === 'object' ? { src: media.sizes?.card?.url || media.url || '', alt: media.alt } : null
-
-export function toStory(article: Article) {
-  const uploaded = imageUrl(article.image)
-  return {
-    id: article.id,
-    headline: article.headline,
-    description: article.description,
-    url: article.url,
-    publication: nameOf(article.publication),
-    logo: typeof article.publication === 'object' ? imageUrl(article.publication.logo)?.src || null : null,
-    date: article.publishedAt,
-    dateLabel: formatDate(article.publishedAt, article.monthOnly),
-    image: uploaded || (article.imageUrl ? { src: article.imageUrl, alt: '' } : null),
-  }
-}
 export type Story = ReturnType<typeof toStory>
 
-export function formatDate(value: string, monthOnly?: boolean | null) {
-  return new Date(value).toLocaleDateString('en-US', {
-    month: 'long', year: 'numeric', timeZone: 'UTC', ...(monthOnly ? {} : { day: 'numeric' }),
-  })
-}
+export const getStories = (category?: string) =>
+  getArticles().filter((article) => !category || article.categories.includes(category)).map(toStory)
+export const getFeatured = () => getArticles().filter((article) => article.featured).slice(0, 5).map(toStory)
 
-const platformNames = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', other: 'the original site' }
-const kindNames = { tv: 'TV appearance', online: 'Online video', panel: 'Panel or event' }
+export type MapPlace = Location & { id: number; stories: Story[] }
+export const getMapPlaces = (): MapPlace[] =>
+  [...getLocations().values()]
+    .map((location, id) => ({ ...location, id, stories: getArticles().filter((article) => article.locations?.includes(location.name)).map(toStory) }))
+    .filter((place) => place.stories.length)
 
 export type Clip = {
   id: string; title: string; url: string; date: string; dateLabel: string; source: string; shape: 'tall' | 'wide'
-  embed: string | null; thumbnail: { src: string; alt: string } | null; description?: string; duration?: string; kind?: string
+  embed: string | null; thumbnail: string | null; description?: string; duration?: string; kind?: string
 }
 
-export const socialToClip = (post: SocialPost): Clip => ({
-  id: `social-${post.id}`,
-  title: post.title,
-  url: post.url,
-  date: post.publishedAt,
-  dateLabel: formatDate(post.publishedAt),
-  source: platformNames[post.platform],
-  shape: 'tall',
-  embed: post.platform === 'instagram' ? getInstagramEmbed(post.url)?.src || null : null,
-  thumbnail: imageUrl(post.thumbnail),
-})
-
-export function videoToClip(video: Video): Clip {
-  const embed = getVideoEmbed(video.url)
-  return {
-    id: `video-${video.id}`,
-    title: video.title,
-    url: video.url,
-    date: video.publishedAt,
-    dateLabel: formatDate(video.publishedAt),
-    source: video.network,
-    shape: 'wide',
-    embed: embed?.src || null,
-    thumbnail: imageUrl(video.thumbnail) || (embed?.thumbnail ? { src: embed.thumbnail, alt: '' } : null),
-    description: video.description,
-    duration: video.duration || undefined,
-    kind: kindNames[video.kind],
-  }
-}
-
-export async function getSocial(limit = PAGE_SIZE, page = 1) {
-  const payload = await payloadClient()
-  const result = await payload.find({ collection: 'social-posts', sort: '-publishedAt', limit, page, ...asVisitor })
-  return { ...result, docs: result.docs.map(socialToClip) }
-}
-
-export async function getVideos(limit = PAGE_SIZE, page = 1, network?: string, sort?: string) {
-  const payload = await payloadClient()
-  const result = await payload.find({
-    collection: 'videos',
-    where: network ? { network: { equals: network } } : {},
-    sort: sort === 'oldest' ? 'publishedAt' : '-publishedAt',
-    limit,
-    page,
-    ...asVisitor,
-  })
-  return { ...result, docs: result.docs.map(videoToClip) }
-}
-
-export async function getNetworks() {
-  const payload = await payloadClient()
-  const { docs } = await payload.find({ collection: 'videos', select: { network: true }, pagination: false, ...asVisitor })
-  return [...new Set(docs.map((video) => video.network))].sort()
-}
-
-export type MapPlace = { id: number; name: string; longitude: number; latitude: number; stories: (Story & { categories: number[] })[] }
-
-export async function getMapPlaces(): Promise<MapPlace[]> {
-  const payload = await payloadClient()
-  const { docs } = await payload.find({
-    collection: 'articles', where: { locations: { exists: true } }, sort: '-publishedAt', pagination: false, ...asVisitor,
-  })
-  const places = new Map<number, MapPlace>()
-  for (const article of docs) {
-    for (const location of article.locations || []) {
-      if (typeof location !== 'object') continue
-      const place = places.get(location.id) || { ...location, stories: [] }
-      place.stories.push({
-        ...toStory(article),
-        categories: article.categories.map((category: number | Category) => (typeof category === 'object' ? category.id : category)),
-      })
-      places.set(location.id, { id: place.id, name: place.name, longitude: place.longitude, latitude: place.latitude, stories: place.stories })
+export const getSocial = cache((): Clip[] =>
+  readFolder<Social>('social', ['title', 'url', 'platform', 'date']).map((post) => {
+    const embed = post.platform === 'Instagram' ? getInstagramEmbed(post.url) : null
+    if (post.platform === 'Instagram' && !embed)
+      throw new Error(`content/social/${post.id}.json: use the link to one Reel or post, like https://www.instagram.com/reel/ABC123/`)
+    return {
+      id: post.id, title: post.title, url: post.url, date: post.date, dateLabel: formatDate(post.date),
+      source: post.platform === 'Other' ? 'the original site' : post.platform,
+      shape: 'tall', embed: embed?.src || null, thumbnail: post.thumbnail || null,
     }
-  }
-  return [...places.values()]
-}
+  }),
+)
+
+export const getVideos = cache((): Clip[] =>
+  readFolder<Video>('videos', ['title', 'url', 'network', 'date', 'description']).map((video) => {
+    const embed = getVideoEmbed(video.url)
+    return {
+      id: video.id, title: video.title, url: video.url, date: video.date, dateLabel: formatDate(video.date), source: video.network,
+      shape: 'wide', embed: embed?.src || null, thumbnail: video.thumbnail || embed?.thumbnail || null,
+      description: video.description, duration: video.duration || undefined, kind: video.kind,
+    }
+  }),
+)

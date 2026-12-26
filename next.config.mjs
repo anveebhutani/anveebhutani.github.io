@@ -1,21 +1,6 @@
-import { withPayload } from '@payloadcms/next/withPayload'
-
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+export default {
+  output: 'export', // Plain files, so GitHub Pages can host the site.
+  trailingSlash: true, // One folder per page, which GitHub Pages serves reliably.
   agentRules: false,
-  poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        ],
-      },
-    ]
-  },
 }
-
-export default withPayload(nextConfig)

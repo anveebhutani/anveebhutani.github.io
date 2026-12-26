@@ -1,0 +1,18 @@
+{
+  "name": "Anvee Bhutani",
+  "role": "Reporter at The Wall Street Journal",
+  "intro": "Anvee Bhutani is an American journalist reporting from Washington, D.C. and New York, after starting in the Journal’s London bureau. She has reported across four continents.",
+  "photo": "/uploads/anvee-bhutani.jpg",
+  "photoDescription": "Anvee Bhutani standing between open wrought-iron gates in Oxford",
+  "email": "anvee.bhutani@wsj.com",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/anvee/"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/AnveeBhutani"
+    }
+  ]
+}

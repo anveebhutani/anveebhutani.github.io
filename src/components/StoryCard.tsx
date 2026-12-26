@@ -16,12 +16,12 @@ export function StoryCard({ story, level = 2, lead }: { story: Story; level?: 2 
     <article className={lead ? 'story story-lead' : 'story'}>
       {story.image && (
         <div className="story-picture">
-          <Picture src={story.image.src} alt={story.image.alt} eager={lead} />
+          <Picture src={story.image} eager={lead} />
         </div>
       )}
       <div className="story-text">
         <Heading className="story-headline">
-          <a href={story.url} target="_blank" rel="noopener" data-track="Story click" data-label={story.headline}>
+          <a href={story.url} target="_blank" rel="noopener">
             {story.headline}
             <span className="sr-only"> (opens {story.publication} in a new tab)</span>
           </a>

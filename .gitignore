@@ -1,9 +1,7 @@
 node_modules/
 .next/
-.env
-.env.local
-.vercel/
+out/
+.env*
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
-/media/

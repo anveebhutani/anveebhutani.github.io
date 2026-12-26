@@ -1,0 +1,48 @@
+{
+  "biography": "Anvee Bhutani is an American journalist and reporter at The Wall Street Journal. She reports from Washington, D.C. and New York after beginning in the Journal’s London bureau.\n\nBefore the Journal, Anvee contributed to The New York Times, reporting on the Trump administration’s crackdown on higher education.\n\nShe has reported across four continents, from the aftermath of the Moroccan earthquake to Palestinian refugee camps in Lebanon, the U.S.-Mexico border, and India’s Muslim communities. Her investigation into sexual misconduct by Oxford professors drew national attention and prompted policy reforms.\n\nShe is a graduate of Columbia Journalism School and the University of Oxford, where she served as editor in chief of the student newspaper. She regularly visits her family home in California.",
+  "experience": [
+    {
+      "title": "The Wall Street Journal",
+      "detail": "Reporter in Washington, D.C. and New York, previously in London"
+    },
+    {
+      "title": "The New York Times",
+      "detail": "Contributor covering higher education"
+    }
+  ],
+  "education": [
+    {
+      "title": "Columbia Journalism School"
+    },
+    {
+      "title": "University of Oxford",
+      "detail": "Editor in chief of the student newspaper"
+    }
+  ],
+  "languages": [
+    {
+      "title": "Hindi",
+      "detail": "Fluent"
+    },
+    {
+      "title": "Spanish",
+      "detail": "Fluent"
+    },
+    {
+      "title": "French",
+      "detail": "Working knowledge"
+    },
+    {
+      "title": "Arabic",
+      "detail": "Working knowledge"
+    }
+  ],
+  "regions": "The United States, the United Kingdom, Morocco, Lebanon, the U.S.-Mexico border and India.",
+  "awards": [
+    {
+      "title": "Lynton Book Writing Fellowship"
+    }
+  ],
+  "bookHeading": "First book",
+  "bookText": "Anvee is working on her first book, supported by a Lynton Book Writing Fellowship. More details will follow."
+}

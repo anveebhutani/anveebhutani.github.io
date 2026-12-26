@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 export function Nav({ items }: { items: { href: string; label: string }[] }) {
-  const pathname = usePathname()
+  const pathname = usePathname().replace(/(.)\/$/, '$1')
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [pathname])
   return (

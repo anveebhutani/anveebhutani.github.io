@@ -5,7 +5,7 @@ import { clusterPins, type Pin } from '@/lib/cluster'
 import type { Story } from '@/lib/data'
 import { Picture } from './Picture'
 
-type Props = { land: string; width: number; height: number; pins: Pin[]; categories: { id: number; name: string }[] }
+type Props = { land: string; width: number; height: number; pins: Pin[]; categories: { slug: string; name: string }[] }
 
 const storyCount = (count: number) => `${count} ${count === 1 ? 'story' : 'stories'}`
 
@@ -16,9 +16,9 @@ function PlaceStories({ pin }: { pin: Pin }) {
       <ul>
         {pin.stories.map((story: Story) => (
           <li key={story.id}>
-            {story.image && <div className="place-picture"><Picture src={story.image.src} alt={story.image.alt} /></div>}
+            {story.image && <div className="place-picture"><Picture src={story.image} /></div>}
             <div>
-              <a href={story.url} target="_blank" rel="noopener" data-track="Story click" data-label={story.headline}>
+              <a href={story.url} target="_blank" rel="noopener">
                 {story.headline}<span className="sr-only"> (opens in a new tab)</span>
               </a>
               <p className="source"><span>{story.publication}</span><time dateTime={story.date.slice(0, 10)}>{story.dateLabel}</time></p>
@@ -33,7 +33,7 @@ function PlaceStories({ pin }: { pin: Pin }) {
 export function ReportingMap({ land, width, height, pins, categories }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
-  const [category, setCategory] = useState(0)
+  const [category, setCategory] = useState('')
   const [view, setView] = useState<'map' | 'list'>('map')
   const [selected, setSelected] = useState<number | null>(null)
 
@@ -60,9 +60,9 @@ export function ReportingMap({ land, width, height, pins, categories }: Props) {
       <div className="map-controls">
         <label>
           Subject{' '}
-          <select value={category} onChange={(event) => setCategory(Number(event.target.value))}>
-            <option value={0}>All subjects</option>
-            {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All subjects</option>
+            {categories.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
           </select>
         </label>
         <div role="group" aria-label="View" className="switch">

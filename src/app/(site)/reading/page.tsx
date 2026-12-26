@@ -1,11 +1,10 @@
 import { getReadingList } from '@/lib/data'
 import { pageMeta } from '@/lib/meta'
 
-export const revalidate = 3600
 export const metadata = pageMeta('Reading list', 'Articles, books and research recommended by Anvee Bhutani.', '/reading')
 
-export default async function Reading() {
-  const entries = await getReadingList()
+export default function Reading() {
+  const entries = getReadingList()
   return (
     <div className="wrap page">
       <h1>Reading list</h1>

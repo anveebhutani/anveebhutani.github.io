@@ -7,30 +7,17 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "payload migrate && next build",
-    "start": "next start",
-    "lint": "tsc --noEmit",
-    "test": "node --import tsx --test \"tests/*.test.ts\"",
-    "seed": "payload run src/seed/index.ts",
-    "payload": "payload",
-    "generate": "payload generate:types && payload generate:importmap"
+    "build": "next build",
+    "lint": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/libre-caslon-condensed": "^6.0.0",
     "@fontsource-variable/schibsted-grotesk": "^6.0.0",
-    "@payloadcms/db-postgres": "^3.97.0",
-    "@payloadcms/next": "^3.97.0",
-    "@payloadcms/richtext-lexical": "^3.97.0",
-    "@payloadcms/storage-vercel-blob": "^3.97.0",
-    "@payloadcms/ui": "^3.97.0",
-    "@vercel/analytics": "^2.0.1",
     "d3-geo": "^3.1.2",
-    "graphql": "^16.15.0",
     "next": "^16.5.3",
-    "payload": "^3.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "^0.35.6",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   },

@@ -3,11 +3,10 @@ import { MapSection } from '@/components/MapSection'
 import { getMapPlaces } from '@/lib/data'
 import { pageMeta } from '@/lib/meta'
 
-export const revalidate = 3600
 export const metadata = pageMeta('Reporting map', 'A map of the places Anvee Bhutani has reported from, with the stories from each.', '/map')
 
-export default async function MapPage() {
-  const places = await getMapPlaces()
+export default function MapPage() {
+  const places = getMapPlaces()
   return (
     <div className="section section-dark page-dark">
       <div className="wrap">

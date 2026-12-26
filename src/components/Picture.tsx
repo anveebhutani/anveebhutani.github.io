@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/** A picture that steps aside if the publisher has moved or blocked it. */
-export function Picture({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
+/** A picture that steps aside if the publisher has moved or blocked it. Always sits beside its title, so it has no description. */
+export function Picture({ src, eager }: { src: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false)
   const ref = useRef<HTMLImageElement>(null)
   useEffect(() => {
@@ -12,6 +12,6 @@ export function Picture({ src, alt, eager }: { src: string; alt: string; eager?:
   }, [])
   if (failed) return null
   return (
-    <img ref={ref} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />
+    <img ref={ref} src={src} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />
   )
 }

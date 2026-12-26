@@ -125,8 +125,7 @@ h2 { font-size: clamp(2.125rem, 4vw, 3.25rem); letter-spacing: -.01em; }
 }
 .filters ::placeholder { color: var(--muted); opacity: 1; }
 .result-count { margin-block: 1.25rem 2rem; color: var(--muted); }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; font-weight: 650; }
-.pager a { padding: .5rem 0; }
+.load-more { margin-top: 3rem; }
 
 /* Map */
 .map-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
@@ -156,7 +155,7 @@ h2 { font-size: clamp(2.125rem, 4vw, 3.25rem); letter-spacing: -.01em; }
 .clip-section { padding-top: clamp(2.5rem, 5vw, 4rem); }
 .clip-section h2 { margin-bottom: 1.5rem; }
 .clip-grid { display: grid; gap: 2.5rem var(--gap); margin-bottom: 1.5rem; }
-.tabs + .clip-grid, .filters + .clip-grid, .text-link + .clip-grid { margin-top: 2.5rem; }
+.tabs + .clip-grid, .text-link + .clip-grid { margin-top: 2.5rem; }
 .clip-grid-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
 .clip-grid-tall { grid-template-columns: repeat(auto-fill, minmax(min(46%, 14rem), 1fr)); }
 .clip { display: flex; flex-direction: column; align-items: start; gap: .5rem; max-width: 28rem; }

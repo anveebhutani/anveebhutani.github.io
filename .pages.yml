@@ -1,0 +1,154 @@
+# Forms for editing the site at https://app.pagescms.org
+media:
+  input: public/uploads
+  output: /uploads
+  categories: [image]
+  rename: safe
+  maxsize: 2MB
+
+content:
+  - name: articles
+    label: Stories
+    type: collection
+    path: content/articles
+    format: json
+    filename: '{primary}.json'
+    create: { label: Add a story }
+    view:
+      fields: [headline, publication, date, featured, published]
+      primary: headline
+      sort: [date, headline]
+      search: [headline, description, publication]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: headline, label: Headline, type: string, required: true }
+      - { name: url, label: Link to the story, type: string, required: true, pattern: '^https?://.+' }
+      - { name: description, label: Description, type: text, required: true, description: One or two sentences., options: { maxlength: 400 } }
+      - { name: publication, label: Publication, type: reference, required: true, options: { collection: publications, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
+      - { name: date, label: Publication date, type: date, required: true }
+      - { name: monthOnly, label: Show only the month and year, type: boolean, default: false }
+      - { name: categories, label: Subjects, type: reference, required: true, options: { collection: categories, multiple: true, min: 1, value: '{fields.slug}', label: '{fields.name}', search: fields.name } }
+      - { name: locations, label: Reported from, type: reference, description: Puts the story on the map., options: { collection: locations, multiple: true, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
+      - { name: image, label: Picture, type: image }
+      - { name: imageUrl, label: Or a link to the publisher’s picture, type: string, pattern: '^https?://.+' }
+      - { name: featured, label: Feature on the homepage, type: boolean, default: false, description: The homepage shows the 5 most recent featured stories. }
+      - { name: published, label: Show on the site, type: boolean, default: true, description: 'Hidden stories can still be seen in the public GitHub repository.' }
+
+  - name: videos
+    label: TV & video
+    type: collection
+    path: content/videos
+    format: json
+    filename: '{primary}.json'
+    create: { label: Add a video }
+    view:
+      fields: [title, network, date]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: url, label: Link to the video, type: string, required: true, pattern: '^https?://.+', description: YouTube and Vimeo play on the site. Anything else links to the original. }
+      - { name: network, label: 'Network, publication or channel', type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: kind, label: Type, type: select, required: true, default: TV appearance, options: { values: [TV appearance, Online video, Panel or event] } }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: duration, label: Length, type: string, pattern: '^(\d+:)?\d{1,2}:\d{2}$', description: 'Optional, for example 4:32' }
+      - { name: thumbnail, label: Picture, type: image, description: 'Landscape, 16:9. YouTube videos use their own picture if this is empty.' }
+
+  - name: social
+    label: Social media
+    type: collection
+    path: content/social
+    format: json
+    filename: '{primary}.json'
+    create: { label: Add a post }
+    view:
+      fields: [title, platform, date]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title or short description, type: string, required: true }
+      - { name: url, label: Link to the post, type: string, required: true, pattern: '^https?://.+', description: 'For Instagram, use the link to one Reel or post.' }
+      - { name: platform, label: Platform, type: select, required: true, default: Instagram, options: { values: [Instagram, TikTok, LinkedIn, Other] } }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: thumbnail, label: Picture, type: image, description: 'Vertical, 9:16. Recommended, because Instagram doesn’t provide one.' }
+
+  - name: pages
+    label: Pages
+    type: group
+    items:
+      - name: profile
+        label: Introduction & contact
+        type: file
+        path: content/profile.json
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: role, label: Title, type: string, required: true }
+          - { name: intro, label: Short biography, type: text, required: true }
+          - { name: photo, label: Photograph, type: image, required: true }
+          - { name: photoDescription, label: Describe the photograph, type: string, required: true, description: Read aloud to people who can’t see it. }
+          - { name: email, label: Email, type: string, required: true }
+          - name: links
+            label: Profiles
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Name, type: string, required: true }
+              - { name: url, label: Link, type: string, required: true, pattern: '^https?://.+' }
+      - name: about
+        label: About page
+        type: file
+        path: content/about.json
+        fields:
+          - { name: biography, label: Biography, type: text, required: true, description: Leave an empty line between paragraphs. }
+          - { name: experience, label: Experience, type: object, list: true, fields: &entry [{ name: title, label: Title, type: string, required: true }, { name: detail, label: Details, type: string }] }
+          - { name: education, label: Education, type: object, list: true, fields: *entry }
+          - { name: languages, label: Languages, type: object, list: true, fields: *entry }
+          - { name: regions, label: Reported from, type: text }
+          - { name: awards, label: Awards and fellowships, type: object, list: true, fields: *entry }
+          - { name: bookHeading, label: Book heading, type: string }
+          - { name: bookText, label: Book project, type: text, description: Leave empty to hide the book section. }
+      - name: reading
+        label: Reading list
+        type: collection
+        path: content/reading
+        format: json
+        filename: '{primary}.json'
+        view: { fields: [title, author], primary: title }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: author, label: Author, type: string, required: true }
+          - { name: publisher, label: Publication or publisher, type: string }
+          - { name: url, label: Link, type: string, required: true, pattern: '^https?://.+' }
+          - { name: note, label: Why you recommend it, type: text }
+
+  - name: choices
+    label: Lists used by stories
+    type: group
+    items:
+      - name: publications
+        label: Publications
+        type: file
+        path: content/publications.json
+        list: true
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: logo, label: Logo, type: image }
+      - name: locations
+        label: Places
+        type: file
+        path: content/locations.json
+        list: true
+        fields:
+          - { name: name, label: Name, type: string, required: true, description: 'For example, Beirut, Lebanon' }
+          - { name: latitude, label: Latitude, type: number, required: true, description: 'Right-click the place in Google Maps. The first number is the latitude, the second the longitude.', options: { min: -90, max: 90 } }
+          - { name: longitude, label: Longitude, type: number, required: true, options: { min: -180, max: 180 } }
+      - name: categories
+        label: Subjects
+        type: file
+        path: content/categories.json
+        list: true
+        fields:
+          - { name: slug, label: Web address, type: string, required: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', description: 'For example, business makes the page /business. Stories use this, so don’t change it later.' }
+          - { name: name, label: Name, type: string, required: true }
+          - { name: description, label: Description, type: text, required: true }
