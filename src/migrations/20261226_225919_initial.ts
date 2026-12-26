@@ -6,8 +6,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__articles_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_social_posts_platform" AS ENUM('instagram', 'tiktok', 'linkedin', 'other');
   CREATE TYPE "public"."enum_videos_kind" AS ENUM('tv', 'online', 'panel');
-  CREATE TYPE "public"."enum_subscribers_status" AS ENUM('pending', 'confirmed');
-  CREATE TYPE "public"."enum_notifications_status" AS ENUM('sending', 'sent', 'failed');
   CREATE TABLE "articles" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"headline" varchar,
@@ -19,7 +17,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"image_id" integer,
   	"image_url" varchar,
   	"featured" boolean,
-  	"notify" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_articles_status" DEFAULT 'draft'
@@ -46,7 +43,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_image_id" integer,
   	"version_image_url" varchar,
   	"version_featured" boolean,
-  	"version_notify" boolean DEFAULT false,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__articles_v_version_status" DEFAULT 'draft',
@@ -133,30 +129,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"categories_id" integer
   );
   
-  CREATE TABLE "subscribers" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"email" varchar NOT NULL,
-  	"status" "enum_subscribers_status" DEFAULT 'pending' NOT NULL,
-  	"confirmed_at" timestamp(3) with time zone,
-  	"confirmation_sent_at" timestamp(3) with time zone,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "notifications" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"article_id" integer,
-  	"article_key" varchar NOT NULL,
-  	"status" "enum_notifications_status" NOT NULL,
-  	"sent_count" numeric DEFAULT 0,
-  	"started_at" timestamp(3) with time zone,
-  	"sent_at" timestamp(3) with time zone,
-  	"error" varchar,
-  	"last_subscriber_id" numeric DEFAULT 0,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
   CREATE TABLE "reading_list" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"title" varchar NOT NULL,
@@ -237,8 +209,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"locations_id" integer,
   	"social_posts_id" integer,
   	"videos_id" integer,
-  	"subscribers_id" integer,
-  	"notifications_id" integer,
   	"reading_list_id" integer,
   	"media_id" integer,
   	"users_id" integer
@@ -349,7 +319,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "videos" ADD CONSTRAINT "videos_thumbnail_id_media_id_fk" FOREIGN KEY ("thumbnail_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "videos_rels" ADD CONSTRAINT "videos_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."videos"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "videos_rels" ADD CONSTRAINT "videos_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "notifications" ADD CONSTRAINT "notifications_article_id_articles_id_fk" FOREIGN KEY ("article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "users_sessions" ADD CONSTRAINT "users_sessions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_articles_fk" FOREIGN KEY ("articles_id") REFERENCES "public"."articles"("id") ON DELETE cascade ON UPDATE no action;
@@ -358,8 +327,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_locations_fk" FOREIGN KEY ("locations_id") REFERENCES "public"."locations"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_social_posts_fk" FOREIGN KEY ("social_posts_id") REFERENCES "public"."social_posts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_videos_fk" FOREIGN KEY ("videos_id") REFERENCES "public"."videos"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_subscribers_fk" FOREIGN KEY ("subscribers_id") REFERENCES "public"."subscribers"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_notifications_fk" FOREIGN KEY ("notifications_id") REFERENCES "public"."notifications"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_reading_list_fk" FOREIGN KEY ("reading_list_id") REFERENCES "public"."reading_list"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
@@ -430,14 +397,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "videos_rels_parent_idx" ON "videos_rels" USING btree ("parent_id");
   CREATE INDEX "videos_rels_path_idx" ON "videos_rels" USING btree ("path");
   CREATE INDEX "videos_rels_categories_id_idx" ON "videos_rels" USING btree ("categories_id");
-  CREATE UNIQUE INDEX "subscribers_email_idx" ON "subscribers" USING btree ("email");
-  CREATE INDEX "subscribers_status_idx" ON "subscribers" USING btree ("status");
-  CREATE INDEX "subscribers_updated_at_idx" ON "subscribers" USING btree ("updated_at");
-  CREATE INDEX "subscribers_created_at_idx" ON "subscribers" USING btree ("created_at");
-  CREATE INDEX "notifications_article_idx" ON "notifications" USING btree ("article_id");
-  CREATE UNIQUE INDEX "notifications_article_key_idx" ON "notifications" USING btree ("article_key");
-  CREATE INDEX "notifications_updated_at_idx" ON "notifications" USING btree ("updated_at");
-  CREATE INDEX "notifications_created_at_idx" ON "notifications" USING btree ("created_at");
   CREATE INDEX "reading_list_updated_at_idx" ON "reading_list" USING btree ("updated_at");
   CREATE INDEX "reading_list_created_at_idx" ON "reading_list" USING btree ("created_at");
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
@@ -462,8 +421,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_locations_id_idx" ON "payload_locked_documents_rels" USING btree ("locations_id");
   CREATE INDEX "payload_locked_documents_rels_social_posts_id_idx" ON "payload_locked_documents_rels" USING btree ("social_posts_id");
   CREATE INDEX "payload_locked_documents_rels_videos_id_idx" ON "payload_locked_documents_rels" USING btree ("videos_id");
-  CREATE INDEX "payload_locked_documents_rels_subscribers_id_idx" ON "payload_locked_documents_rels" USING btree ("subscribers_id");
-  CREATE INDEX "payload_locked_documents_rels_notifications_id_idx" ON "payload_locked_documents_rels" USING btree ("notifications_id");
   CREATE INDEX "payload_locked_documents_rels_reading_list_id_idx" ON "payload_locked_documents_rels" USING btree ("reading_list_id");
   CREATE INDEX "payload_locked_documents_rels_media_id_idx" ON "payload_locked_documents_rels" USING btree ("media_id");
   CREATE INDEX "payload_locked_documents_rels_users_id_idx" ON "payload_locked_documents_rels" USING btree ("users_id");
@@ -502,8 +459,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "social_posts_rels" CASCADE;
   DROP TABLE "videos" CASCADE;
   DROP TABLE "videos_rels" CASCADE;
-  DROP TABLE "subscribers" CASCADE;
-  DROP TABLE "notifications" CASCADE;
   DROP TABLE "reading_list" CASCADE;
   DROP TABLE "media" CASCADE;
   DROP TABLE "users_sessions" CASCADE;
@@ -524,7 +479,5 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_articles_status";
   DROP TYPE "public"."enum__articles_v_version_status";
   DROP TYPE "public"."enum_social_posts_platform";
-  DROP TYPE "public"."enum_videos_kind";
-  DROP TYPE "public"."enum_subscribers_status";
-  DROP TYPE "public"."enum_notifications_status";`)
+  DROP TYPE "public"."enum_videos_kind";`)
 }

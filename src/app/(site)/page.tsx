@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { ClipCard } from '@/components/ClipCard'
 import { MapSection } from '@/components/MapSection'
 import { Source, StoryCard } from '@/components/StoryCard'
-import { SubscribeForm } from '@/components/SubscribeForm'
 import { findArticles, getCategories, getFeatured, getMapPlaces, getProfile, getSocial, getVideos, imageUrl, toStory } from '@/lib/data'
 import { siteUrl } from '@/lib/env'
 import { jsonLd, pageMeta } from '@/lib/meta'
@@ -111,7 +110,6 @@ export default async function Home() {
         </section>
       )}
 
-      <SubscribeForm />
     </>
   )
 }

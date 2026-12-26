@@ -14,6 +14,6 @@ export function Tracking() {
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
   }, [])
-  // Drop confirmation and unsubscribe tokens before anything is recorded.
+  // Drop search terms before anything is recorded.
   return <Analytics beforeSend={(event) => ({ ...event, url: event.url.split('?')[0] })} />
 }

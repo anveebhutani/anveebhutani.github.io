@@ -7,7 +7,6 @@ type Args = {
   searchParams: Promise<{ [key: string]: string | string[] }>
 }
 
-export const maxDuration = 300
 export const generateMetadata = ({ params, searchParams }: Args) => generatePageMetadata({ config, params, searchParams })
 
 export default function Page({ params, searchParams }: Args) {

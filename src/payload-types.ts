@@ -73,8 +73,6 @@ export interface Config {
     locations: Location;
     'social-posts': SocialPost;
     videos: Video;
-    subscribers: Subscriber;
-    notifications: Notification;
     'reading-list': ReadingList;
     media: Media;
     users: User;
@@ -83,11 +81,7 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {
-    articles: {
-      notification: 'notifications';
-    };
-  };
+  collectionsJoins: {};
   collectionsSelect: {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -95,8 +89,6 @@ export interface Config {
     locations: LocationsSelect<false> | LocationsSelect<true>;
     'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
-    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
-    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'reading-list': ReadingListSelect<false> | ReadingListSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -183,15 +175,6 @@ export interface Article {
    * The homepage shows the 5 most recent featured stories.
    */
   featured?: boolean | null;
-  /**
-   * Sends one email when the story is published. Later edits never send it again. If sending fails, publish again to continue where it stopped.
-   */
-  notify?: boolean | null;
-  notification?: {
-    docs?: (number | Notification)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -275,25 +258,6 @@ export interface Location {
   createdAt: string;
 }
 /**
- * A record of every story emailed to subscribers.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notifications".
- */
-export interface Notification {
-  id: number;
-  article?: (number | null) | Article;
-  articleKey: string;
-  status: 'sending' | 'sent' | 'failed';
-  sentCount?: number | null;
-  startedAt?: string | null;
-  sentAt?: string | null;
-  error?: string | null;
-  lastSubscriberId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "social-posts".
  */
@@ -338,21 +302,6 @@ export interface Video {
    */
   duration?: string | null;
   categories?: (number | Category)[] | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Only confirmed addresses get emails. Delete an entry to remove someone.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
- */
-export interface Subscriber {
-  id: number;
-  email: string;
-  status: 'pending' | 'confirmed';
-  confirmedAt?: string | null;
-  confirmationSentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -446,14 +395,6 @@ export interface PayloadLockedDocument {
         value: number | Video;
       } | null)
     | ({
-        relationTo: 'subscribers';
-        value: number | Subscriber;
-      } | null)
-    | ({
-        relationTo: 'notifications';
-        value: number | Notification;
-      } | null)
-    | ({
         relationTo: 'reading-list';
         value: number | ReadingList;
       } | null)
@@ -523,8 +464,6 @@ export interface ArticlesSelect<T extends boolean = true> {
   image?: T;
   imageUrl?: T;
   featured?: T;
-  notify?: T;
-  notification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -591,34 +530,6 @@ export interface VideosSelect<T extends boolean = true> {
   thumbnail?: T;
   duration?: T;
   categories?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers_select".
- */
-export interface SubscribersSelect<T extends boolean = true> {
-  email?: T;
-  status?: T;
-  confirmedAt?: T;
-  confirmationSentAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notifications_select".
- */
-export interface NotificationsSelect<T extends boolean = true> {
-  article?: T;
-  articleKey?: T;
-  status?: T;
-  sentCount?: T;
-  startedAt?: T;
-  sentAt?: T;
-  error?: T;
-  lastSubscriberId?: T;
   updatedAt?: T;
   createdAt?: T;
 }

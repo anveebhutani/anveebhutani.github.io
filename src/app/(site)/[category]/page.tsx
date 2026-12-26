@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Archive } from '@/components/Archive'
-import { SubscribeForm } from '@/components/SubscribeForm'
 import { getCategories, readFilters } from '@/lib/data'
 import { absoluteUrl } from '@/lib/env'
 import { jsonLd, pageMeta } from '@/lib/meta'
@@ -30,7 +29,6 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <p className="page-intro">{category.description}</p>
         <Archive path={path} filters={readFilters(await searchParams)} categoryId={category.id} />
       </div>
-      <SubscribeForm />
     </>
   )
 }

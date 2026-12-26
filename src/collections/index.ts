@@ -1,11 +1,10 @@
 import { APIError, type CollectionConfig } from 'payload'
-import { anyone, editors, editorsWrite, nobody, publishedOrEditors } from '@/lib/access'
+import { anyone, editors, editorsWrite, publishedOrEditors } from '@/lib/access'
 import { getInstagramEmbed } from '@/lib/embeds'
 import { categoriesField, isHttpUrl, orderField, publishedAtField, showInNavField, urlField } from '@/lib/fields'
-import { notifyAfterPublish } from '@/lib/notify'
 import { refreshSite } from '@/lib/revalidate'
 
-const RESERVED = ['about', 'admin', 'api', 'archive', 'home', 'map', 'multimedia', 'privacy', 'reading', 'subscribe', 'unsubscribe']
+const RESERVED = ['about', 'admin', 'api', 'archive', 'home', 'map', 'multimedia', 'privacy', 'reading']
 
 const Articles: CollectionConfig = {
   slug: 'articles',
@@ -18,7 +17,7 @@ const Articles: CollectionConfig = {
   defaultSort: '-publishedAt',
   access: { read: publishedOrEditors, ...editorsWrite },
   versions: { drafts: true, maxPerDoc: 20 },
-  hooks: { ...refreshSite, afterChange: [...refreshSite.afterChange, notifyAfterPublish] },
+  hooks: refreshSite,
   fields: [
     { name: 'headline', type: 'text', required: true, admin: { description: 'The headline as it was published.' } },
     urlField('url', { label: 'Link to the article', required: true, unique: true }),
@@ -61,25 +60,6 @@ const Articles: CollectionConfig = {
       type: 'checkbox',
       index: true,
       admin: { position: 'sidebar', description: 'The homepage shows the 5 most recent featured stories.' },
-    },
-    {
-      name: 'notify',
-      label: 'Email subscribers',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description:
-          'Sends one email when the story is published. Later edits never send it again. If sending fails, publish again to continue where it stopped.',
-      },
-    },
-    {
-      name: 'notification',
-      label: 'Notification status',
-      type: 'join',
-      collection: 'notifications',
-      on: 'article',
-      admin: { defaultColumns: ['status', 'sentCount', 'sentAt', 'error'], allowCreate: false },
     },
   ],
 }
@@ -270,65 +250,6 @@ const Media: CollectionConfig = {
   ],
 }
 
-const Subscribers: CollectionConfig = {
-  slug: 'subscribers',
-  admin: {
-    group: 'Newsletter',
-    useAsTitle: 'email',
-    defaultColumns: ['email', 'status', 'confirmedAt'],
-    description: 'Only confirmed addresses get emails. Delete an entry to remove someone.',
-  },
-  defaultSort: '-createdAt',
-  access: { read: editors, create: nobody, update: nobody, delete: editors },
-  fields: [
-    { name: 'email', type: 'email', required: true, unique: true, index: true },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'pending',
-      index: true,
-      options: [
-        { label: 'Waiting for confirmation', value: 'pending' },
-        { label: 'Confirmed', value: 'confirmed' },
-      ],
-    },
-    { name: 'confirmedAt', type: 'date' },
-    { name: 'confirmationSentAt', type: 'date', admin: { hidden: true } },
-  ],
-}
-
-const Notifications: CollectionConfig = {
-  slug: 'notifications',
-  admin: {
-    group: 'Newsletter',
-    useAsTitle: 'articleKey',
-    defaultColumns: ['article', 'status', 'sentCount', 'sentAt'],
-    description: 'A record of every story emailed to subscribers.',
-  },
-  defaultSort: '-createdAt',
-  access: { read: editors, create: nobody, update: nobody, delete: nobody },
-  fields: [
-    { name: 'article', type: 'relationship', relationTo: 'articles', index: true },
-    { name: 'articleKey', type: 'text', required: true, unique: true, admin: { hidden: true } },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      options: [
-        { label: 'Sending', value: 'sending' },
-        { label: 'Sent', value: 'sent' },
-        { label: 'Failed', value: 'failed' },
-      ],
-    },
-    { name: 'sentCount', label: 'Emails sent', type: 'number', defaultValue: 0 },
-    { name: 'startedAt', type: 'date', admin: { hidden: true } },
-    { name: 'sentAt', label: 'Finished', type: 'date' },
-    { name: 'error', label: 'What went wrong', type: 'text' },
-    { name: 'lastSubscriberId', type: 'number', defaultValue: 0, admin: { hidden: true } },
-  ],
-}
-
 const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Editor', plural: 'Editors' },
@@ -350,5 +271,5 @@ const Users: CollectionConfig = {
 }
 
 export const collections = [
-  Articles, Categories, Publications, Locations, SocialPosts, Videos, Subscribers, Notifications, ReadingList, Media, Users,
+  Articles, Categories, Publications, Locations, SocialPosts, Videos, ReadingList, Media, Users,
 ]

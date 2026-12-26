@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Archive } from '@/components/Archive'
-import { SubscribeForm } from '@/components/SubscribeForm'
 import { readFilters } from '@/lib/data'
 import { pageMeta } from '@/lib/meta'
 
@@ -18,7 +17,6 @@ export default async function ArchivePage({ searchParams }: Props) {
         <h1>All stories</h1>
         <Archive path="/archive" filters={readFilters(await searchParams)} />
       </div>
-      <SubscribeForm />
     </>
   )
 }

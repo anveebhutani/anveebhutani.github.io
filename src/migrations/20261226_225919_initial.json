@@ -66,13 +66,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "notify": {
-          "name": "notify",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -486,13 +479,6 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": false
-        },
-        "version_notify": {
-          "name": "version_notify",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         },
         "version_updated_at": {
           "name": "version_updated_at",
@@ -1862,285 +1848,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.subscribers": {
-      "name": "subscribers",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_subscribers_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pending'"
-        },
-        "confirmed_at": {
-          "name": "confirmed_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "confirmation_sent_at": {
-          "name": "confirmation_sent_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "subscribers_email_idx": {
-          "name": "subscribers_email_idx",
-          "columns": [
-            {
-              "expression": "email",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "subscribers_status_idx": {
-          "name": "subscribers_status_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "subscribers_updated_at_idx": {
-          "name": "subscribers_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "subscribers_created_at_idx": {
-          "name": "subscribers_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.notifications": {
-      "name": "notifications",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "article_id": {
-          "name": "article_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "article_key": {
-          "name": "article_key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_notifications_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sent_count": {
-          "name": "sent_count",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "error": {
-          "name": "error",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_subscriber_id": {
-          "name": "last_subscriber_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "notifications_article_idx": {
-          "name": "notifications_article_idx",
-          "columns": [
-            {
-              "expression": "article_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "notifications_article_key_idx": {
-          "name": "notifications_article_key_idx",
-          "columns": [
-            {
-              "expression": "article_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "notifications_updated_at_idx": {
-          "name": "notifications_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "notifications_created_at_idx": {
-          "name": "notifications_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "notifications_article_id_articles_id_fk": {
-          "name": "notifications_article_id_articles_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "articles",
-          "columnsFrom": [
-            "article_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.reading_list": {
       "name": "reading_list",
       "schema": "",
@@ -2843,18 +2550,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "subscribers_id": {
-          "name": "subscribers_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notifications_id": {
-          "name": "notifications_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "reading_list_id": {
           "name": "reading_list_id",
           "type": "integer",
@@ -3010,36 +2705,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_subscribers_id_idx": {
-          "name": "payload_locked_documents_rels_subscribers_id_idx",
-          "columns": [
-            {
-              "expression": "subscribers_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_notifications_id_idx": {
-          "name": "payload_locked_documents_rels_notifications_id_idx",
-          "columns": [
-            {
-              "expression": "notifications_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_reading_list_id_idx": {
           "name": "payload_locked_documents_rels_reading_list_id_idx",
           "columns": [
@@ -3171,32 +2836,6 @@
           "tableTo": "videos",
           "columnsFrom": [
             "videos_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_subscribers_fk": {
-          "name": "payload_locked_documents_rels_subscribers_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "subscribers",
-          "columnsFrom": [
-            "subscribers_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_notifications_fk": {
-          "name": "payload_locked_documents_rels_notifications_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "notifications",
-          "columnsFrom": [
-            "notifications_id"
           ],
           "columnsTo": [
             "id"
@@ -4183,23 +3822,6 @@
         "online",
         "panel"
       ]
-    },
-    "public.enum_subscribers_status": {
-      "name": "enum_subscribers_status",
-      "schema": "public",
-      "values": [
-        "pending",
-        "confirmed"
-      ]
-    },
-    "public.enum_notifications_status": {
-      "name": "enum_notifications_status",
-      "schema": "public",
-      "values": [
-        "sending",
-        "sent",
-        "failed"
-      ]
     }
   },
   "schemas": {},
@@ -4212,6 +3834,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d7004cf0-9362-4700-ab2a-31b25321966a",
+  "id": "7f4f44d1-c2ab-47c1-aba0-7b2b0b5de8ab",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

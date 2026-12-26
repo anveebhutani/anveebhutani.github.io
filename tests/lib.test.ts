@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { clusterPins, type Pin } from '../src/lib/cluster'
-import { articleEmail } from '../src/lib/email'
 import { getInstagramEmbed, getVideoEmbed } from '../src/lib/embeds'
 import { isHttpUrl } from '../src/lib/fields'
-import { normaliseEmail } from '../src/lib/subscribe'
-import { createToken, readToken } from '../src/lib/tokens'
-
-process.env.PAYLOAD_SECRET = 'test-secret'
 
 test('YouTube links in every common form play on the site', () => {
   for (const url of [
@@ -33,27 +28,6 @@ test('Instagram posts and Reels are recognised, profiles are not', () => {
 test('only web links are accepted', () => {
   assert.equal(isHttpUrl('https://example.com'), true)
   assert.equal(isHttpUrl('javascript:alert(1)'), false)
-})
-
-test('email addresses are cleaned up and checked', () => {
-  assert.equal(normaliseEmail('  Reader@Example.COM '), 'reader@example.com')
-  for (const bad of ['', 'reader', 'reader@', 'reader@example', 'a b@example.com', 'a@example.com,b@example.com']) assert.equal(normaliseEmail(bad), null)
-})
-
-test('link tokens cannot be altered, reused for another purpose, or used after they expire', () => {
-  const token = createToken('confirm', 7, 60)
-  assert.equal(readToken('confirm', token), 7)
-  assert.equal(readToken('unsubscribe', token), null)
-  assert.equal(readToken('confirm', token.replace(/^7/, '8')), null)
-  assert.equal(readToken('confirm', createToken('confirm', 7, -5)), null)
-  assert.equal(readToken('confirm', undefined), null)
-})
-
-test('story emails escape text and can be unsubscribed from', () => {
-  const email = articleEmail({ id: 1, email: 'a@example.com' }, { headline: '<b>Q&A</b>', description: 'd', publication: 'WSJ', url: 'https://example.com' })
-  assert.ok(email.html.includes('&lt;b&gt;Q&amp;A&lt;/b&gt;'))
-  assert.match(email.headers?.['List-Unsubscribe'] || '', /unsubscribe\/one-click\?token=/)
-  assert.match(email.text, /\/unsubscribe\?token=/)
 })
 
 test('nearby map pins merge and each story counts once', () => {
