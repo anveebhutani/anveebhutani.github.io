@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { clusterPins, type Pin } from '../src/lib/cluster'
 import { getInstagramEmbed, getVideoEmbed } from '../src/lib/embeds'
+import { onlyNew, parseFeed } from '../scripts/find-stories'
 import { checkEntry, getCategories, getStories } from '../src/lib/data'
 
 test('YouTube links in every common form play on the site', () => {
@@ -43,4 +44,16 @@ test('nearby map pins merge and each story counts once', () => {
   const pin = (id: number, x: number, stories: number[]) => ({ id, x, y: 0, name: `${id}`, stories: stories.map((story) => ({ id: story })) }) as unknown as Pin
   const clusters = clusterPins([pin(1, 0, [1, 2]), pin(2, 5, [2]), pin(3, 100, [3])], 20)
   assert.deepEqual(clusters.map(({ count }) => count), [2, 1])
+})
+
+test('the weekly search keeps new stories from known publications only', () => {
+  const item = (title: string, source: string) =>
+    `<item><title>${title} - ${source}</title><link>https://news.google.com/rss/articles/x?oc=5</link><pubDate>Mon, 21 Dec 2026 02:00:00 GMT</pubDate><source url="https://x">${source}</source></item>`
+  const found = parseFeed(
+    [item('Exclusive | Banks &amp; Bonds: What’s Next', 'WSJ'), item('Elise Stefanik', 'WSJ'), item('Student Is Elected Union President', 'Some Site'), item('A Story We Already Have', 'WSJ')].join(''),
+    ['The Wall Street Journal'],
+  )
+  assert.deepEqual(onlyNew([...found, ...found], ['A story we already have']), [
+    { headline: 'Banks & Bonds: What’s Next', url: 'https://news.google.com/rss/articles/x?oc=5', publication: 'The Wall Street Journal', date: '2026-12-20' },
+  ])
 })

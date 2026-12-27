@@ -9,12 +9,15 @@ type Props = { land: string; width: number; height: number; pins: Pin[]; categor
 
 const storyCount = (count: number) => `${count} ${count === 1 ? 'story' : 'stories'}`
 
+const SHOWN = 6
+
 function PlaceStories({ pin }: { pin: Pin }) {
+  const [all, setAll] = useState(false)
   return (
     <section className="place">
       <h3>{pin.name}</h3>
       <ul>
-        {pin.stories.map((story: Story) => (
+        {(all ? pin.stories : pin.stories.slice(0, SHOWN)).map((story: Story) => (
           <li key={story.id}>
             {story.image && <div className="place-picture"><Picture src={story.image} /></div>}
             <div>
@@ -26,6 +29,11 @@ function PlaceStories({ pin }: { pin: Pin }) {
           </li>
         ))}
       </ul>
+      {!all && pin.stories.length > SHOWN && (
+        <button type="button" className="button button-quiet" onClick={() => setAll(true)}>
+          Show all {pin.stories.length}<span className="sr-only"> stories about {pin.name}</span>
+        </button>
+      )}
     </section>
   )
 }
@@ -98,7 +106,7 @@ export function ReportingMap({ land, width, height, pins, categories }: Props) {
           <div className="map-panel" aria-live="polite">
             {current
               ? current.pins.map((pin) => <PlaceStories key={pin.id} pin={pin} />)
-              : visible.length > 0 && <p>Choose a marker to see the stories reported there.</p>}
+              : visible.length > 0 && <p>Choose a marker to see the stories about that place.</p>}
           </div>
         </>
       ) : (

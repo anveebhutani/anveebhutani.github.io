@@ -5,10 +5,11 @@
   "publication": "The Wall Street Journal",
   "date": "2025-09-13",
   "categories": [
-    "international",
     "investigations"
   ],
-  "locations": [],
+  "locations": [
+    "Tokyo, Japan"
+  ],
   "imageUrl": "https://images.wsj.net/im-83235338?width=780&size=1.5",
   "featured": false,
   "published": true

@@ -10,6 +10,7 @@ It's a set of plain files built with Next.js and hosted on GitHub Pages. There's
 2. To add a story, choose **Stories**, then **Add a story**. Fill in the form and save.
 3. The change is live a few minutes later.
 
+- Every Monday, the **Find new stories** workflow searches Google News for Anvee's name and saves likely matches as hidden stories. In **Stories**, open the ones where **published** is off. If the story is Anvee's, paste the original link, choose a subject and turn on **Show on the site**. Leave the rest hidden: a deleted one can come back the next week.
 - A story's publication, subjects and places come from **Lists used by stories**. Add a new one there first.
 - Turn off **Show on the site** to hide a story. This repository is public, so hidden stories can still be read on GitHub.
 - Reels go in **Social media**, and television or YouTube clips in **TV & video**.
@@ -36,4 +37,4 @@ Then open http://localhost:3000. Press Ctrl+C in the terminal to stop.
 ## Going live
 
 1. In the repository's **Settings → Pages**, change **Source** to **GitHub Actions**. Do this before merging, and check that the custom domain is still `anveebhutani.com`.
-2. Merge into `main`. The **Publish site** workflow builds the site and puts it online. The same happens after every later change.
+2. Merge into `main`. The **Publish site** workflow builds the site and puts it online. The same happens after every later change. **Find new stories** also starts working once it's on `main`; to run it straight away, open it in the **Actions** tab and choose **Run workflow**. GitHub switches off weekly workflows in a repository that has had no activity for 60 days, and emails its owner. The same tab turns it back on.

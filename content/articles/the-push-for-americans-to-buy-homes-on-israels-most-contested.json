@@ -5,10 +5,11 @@
   "publication": "The Wall Street Journal",
   "date": "2026-12-20",
   "categories": [
-    "business",
-    "international"
+    "business"
   ],
-  "locations": [],
+  "locations": [
+    "West Bank"
+  ],
   "imageUrl": "https://images.wsj.net/im-59319709?width=780&size=1.5",
   "featured": true,
   "published": true

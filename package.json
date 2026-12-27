@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "find-stories": "tsx scripts/find-stories.ts",
     "lint": "next typegen && tsc --noEmit",
     "test": "node --import tsx --test \"tests/*.test.ts\""
   },

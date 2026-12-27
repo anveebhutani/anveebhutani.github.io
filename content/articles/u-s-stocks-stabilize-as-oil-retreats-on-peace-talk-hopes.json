@@ -7,7 +7,9 @@
   "categories": [
     "business"
   ],
-  "locations": [],
+  "locations": [
+    "New York"
+  ],
   "imageUrl": "https://images.wsj.net/im-62128007?width=780&size=1.5",
   "featured": false,
   "published": true

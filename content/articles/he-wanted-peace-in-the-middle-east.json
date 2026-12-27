@@ -9,7 +9,10 @@
     "politics",
     "education"
   ],
-  "locations": [],
+  "locations": [
+    "New York",
+    "Vermont"
+  ],
   "imageUrl": "https://static01.nyt.com/images/2025/04/15/multimedia/15met-columbia-mahdawi-01-tclm/15met-columbia-mahdawi-01-tclm-superJumbo.jpg?quality=75&auto=webp",
   "featured": true,
   "published": true

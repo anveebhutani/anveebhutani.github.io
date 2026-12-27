@@ -28,10 +28,9 @@ content:
       - { name: date, label: Publication date, type: date, required: true }
       - { name: monthOnly, label: Show only the month and year, type: boolean, default: false }
       - { name: categories, label: Subjects, type: reference, required: true, options: { collection: categories, multiple: true, min: 1, value: '{fields.slug}', label: '{fields.name}', search: fields.name } }
-      - { name: locations, label: Reported from, type: reference, description: Puts the story on the map., options: { collection: locations, multiple: true, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
+      - { name: locations, label: Where the story is about, type: reference, description: Puts the story on the map., options: { collection: locations, multiple: true, value: '{fields.name}', label: '{fields.name}', search: fields.name } }
       - { name: image, label: Picture, type: image }
       - { name: imageUrl, label: Or a link to the publisher’s picture, type: string, pattern: '^https?://.+' }
-      - { name: liveUpdate, label: Short live-coverage post, type: boolean, default: false, description: 'Labels the story, and keeps it out of “Latest reporting” on the homepage.' }
       - { name: featured, label: Feature on the homepage, type: boolean, default: false, description: The homepage shows the 5 most recent featured stories. }
       - { name: published, label: Show on the site, type: boolean, default: true, description: 'Hidden stories can still be seen in the public GitHub repository.' }
 

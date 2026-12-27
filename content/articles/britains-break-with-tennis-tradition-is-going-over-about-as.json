@@ -5,10 +5,11 @@
   "publication": "The Wall Street Journal",
   "date": "2025-07-06",
   "categories": [
-    "international",
     "investigations"
   ],
-  "locations": [],
+  "locations": [
+    "London, England"
+  ],
   "imageUrl": "https://images.wsj.net/im-30703679?width=780&size=1.5",
   "featured": false,
   "published": true

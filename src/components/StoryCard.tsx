@@ -6,7 +6,6 @@ export function Source({ story }: { story: Story }) {
     <p className="source">
       {story.logo ? <img src={story.logo} alt={story.publication} className="source-logo" loading="lazy" /> : <span>{story.publication}</span>}
       <time dateTime={story.date.slice(0, 10)}>{story.dateLabel}</time>
-      {story.liveUpdate && <span className="live-update">Live coverage</span>}
     </p>
   )
 }

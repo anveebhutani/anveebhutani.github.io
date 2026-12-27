@@ -13,8 +13,8 @@ export type Category = { slug: string; name: string; description: string }
 type Publication = { name: string; logo?: string }
 type Location = { name: string; latitude: number; longitude: number }
 type Article = {
-  id: string; headline: string; url: string; description?: string; publication: string; date: string; monthOnly?: boolean; liveUpdate?: boolean
-  categories: string[]; locations?: string[]; image?: string; imageUrl?: string; featured?: boolean; published?: boolean
+  id: string; headline: string; url: string; description?: string; publication: string; date: string; monthOnly?: boolean
+  categories?: string[]; locations?: string[]; image?: string; imageUrl?: string; featured?: boolean; published?: boolean
 }
 type Video = { id: string; title: string; url: string; network: string; date: string; kind: string; description?: string; duration?: string; thumbnail?: string; imageUrl?: string }
 type Social = { id: string; title: string; url: string; platform: string; date: string; thumbnail?: string }
@@ -92,12 +92,13 @@ const getLocations = cache(() => new Map(read<Location[]>('locations.json').map(
 const getArticles = cache(() => {
   const slugs = new Set(getCategories().map(({ slug }) => slug))
   const seen = new Map<string, string>()
-  const articles = readFolder<Article>('articles', ['headline', 'url', 'publication', 'date', 'categories'])
+  const articles = readFolder<Article>('articles', ['headline', 'url', 'publication', 'date'])
   for (const article of articles) {
     const file = `articles/${article.id}.json`
     const fail = checkEntry(file, article, [])
+    if (article.published !== false && !article.categories?.length) fail('“categories” is empty')
     if (!getPublications().has(article.publication)) fail(`“${article.publication}” isn’t in the list of publications`)
-    for (const slug of article.categories) if (!slugs.has(slug)) fail(`“${slug}” isn’t in the list of subjects`)
+    for (const slug of article.categories || []) if (!slugs.has(slug)) fail(`“${slug}” isn’t in the list of subjects`)
     for (const name of article.locations || []) if (!getLocations().has(name)) fail(`“${name}” isn’t in the list of places`)
     if (seen.has(article.url)) fail(`has the same link as ${seen.get(article.url)}`)
     seen.set(article.url, file)
@@ -112,19 +113,18 @@ const toStory = (article: Article) => ({
   id: article.id,
   headline: article.headline,
   description: article.description || '',
-  liveUpdate: Boolean(article.liveUpdate),
   url: article.url,
   publication: article.publication,
   logo: getPublications().get(article.publication)?.logo || null,
   date: article.date,
   dateLabel: formatDate(article.date, article.monthOnly),
   image: article.image || article.imageUrl || null,
-  categories: article.categories,
+  categories: article.categories || [],
 })
 export type Story = ReturnType<typeof toStory>
 
 export const getStories = (category?: string) =>
-  getArticles().filter((article) => !category || article.categories.includes(category)).map(toStory)
+  getArticles().filter((article) => !category || article.categories?.includes(category)).map(toStory)
 export const getFeatured = () => getArticles().filter((article) => article.featured).slice(0, 5).map(toStory)
 
 export type MapPlace = Location & { id: number; stories: Story[] }

@@ -7,7 +7,9 @@
   "categories": [
     "politics"
   ],
-  "locations": [],
+  "locations": [
+    "Washington, D.C."
+  ],
   "imageUrl": "https://images.wsj.net/im-82411656?width=780&size=1.5",
   "featured": false,
   "published": true

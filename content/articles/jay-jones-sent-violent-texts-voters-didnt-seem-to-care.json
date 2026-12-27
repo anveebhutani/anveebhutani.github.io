@@ -7,7 +7,9 @@
   "categories": [
     "politics"
   ],
-  "locations": [],
+  "locations": [
+    "Virginia"
+  ],
   "imageUrl": "https://images.wsj.net/im-02836638?width=780&size=1.5",
   "featured": false,
   "published": true

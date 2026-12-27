@@ -3,7 +3,7 @@ import { MapSection } from '@/components/MapSection'
 import { getMapPlaces } from '@/lib/data'
 import { pageMeta } from '@/lib/meta'
 
-export const metadata = pageMeta('Reporting map', 'A map of the places Anvee Bhutani has reported from, with the stories from each.', '/map')
+export const metadata = pageMeta('Reporting map', 'Anvee Bhutani’s stories on a map, by the place each one is about.', '/map')
 
 export default function MapPage() {
   const places = getMapPlaces()

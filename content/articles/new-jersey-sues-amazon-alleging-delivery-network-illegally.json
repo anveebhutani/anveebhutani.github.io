@@ -7,7 +7,9 @@
   "categories": [
     "business"
   ],
-  "locations": [],
+  "locations": [
+    "New Jersey"
+  ],
   "imageUrl": "https://images.wsj.net/im-36759077?width=780&size=1.5",
   "featured": false,
   "published": true

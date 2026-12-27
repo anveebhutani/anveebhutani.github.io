@@ -6,10 +6,11 @@
   "date": "2025-10-28",
   "categories": [
     "politics",
-    "business",
-    "international"
+    "business"
   ],
-  "locations": [],
+  "locations": [
+    "Washington, D.C."
+  ],
   "imageUrl": "https://images.wsj.net/im-58297779?width=780&size=1.5",
   "featured": false,
   "published": true

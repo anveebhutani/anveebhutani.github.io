@@ -15,7 +15,7 @@ export function generateMetadata(): Metadata {
 export default function Home() {
   const profile = getProfile()
   const [lead, ...others] = getFeatured()
-  const latest = getStories().filter((story) => !story.liveUpdate).slice(0, 6)
+  const latest = getStories().slice(0, 6)
   const videos = getVideos().slice(0, 3)
   const social = getSocial().slice(0, 3)
 
@@ -86,7 +86,7 @@ export default function Home() {
 
       {getMapPlaces().length > 0 && (
         <section className="section section-dark" aria-labelledby="places">
-          <div className="wrap"><h2 id="places">Where I’ve reported from</h2><MapSection /></div>
+          <div className="wrap"><h2 id="places">Stories around the world</h2><MapSection /></div>
         </section>
       )}
 

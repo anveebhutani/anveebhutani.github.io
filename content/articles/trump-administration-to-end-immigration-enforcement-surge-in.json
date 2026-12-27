@@ -7,7 +7,9 @@
   "categories": [
     "politics"
   ],
-  "locations": [],
+  "locations": [
+    "Minneapolis, Minnesota"
+  ],
   "imageUrl": "https://images.wsj.net/im-63764243?width=780&size=1.5",
   "featured": false,
   "published": true

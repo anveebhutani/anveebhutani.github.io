@@ -13,5 +13,75 @@
     "name": "Oxford, England",
     "latitude": 51.752,
     "longitude": -1.258
+  },
+  {
+    "name": "Washington, D.C.",
+    "latitude": 38.907,
+    "longitude": -77.037
+  },
+  {
+    "name": "New York",
+    "latitude": 40.713,
+    "longitude": -74.006
+  },
+  {
+    "name": "New Jersey",
+    "latitude": 40.221,
+    "longitude": -74.756
+  },
+  {
+    "name": "Virginia",
+    "latitude": 37.541,
+    "longitude": -77.436
+  },
+  {
+    "name": "Vermont",
+    "latitude": 44.26,
+    "longitude": -72.575
+  },
+  {
+    "name": "Maine",
+    "latitude": 44.31,
+    "longitude": -69.78
+  },
+  {
+    "name": "Nashville, Tennessee",
+    "latitude": 36.163,
+    "longitude": -86.781
+  },
+  {
+    "name": "Minneapolis, Minnesota",
+    "latitude": 44.978,
+    "longitude": -93.265
+  },
+  {
+    "name": "Texas",
+    "latitude": 30.267,
+    "longitude": -97.743
+  },
+  {
+    "name": "Mumbai, India",
+    "latitude": 19.076,
+    "longitude": 72.878
+  },
+  {
+    "name": "Tokyo, Japan",
+    "latitude": 35.677,
+    "longitude": 139.65
+  },
+  {
+    "name": "Israel",
+    "latitude": 32.08,
+    "longitude": 34.78
+  },
+  {
+    "name": "West Bank",
+    "latitude": 31.9,
+    "longitude": 35.2
+  },
+  {
+    "name": "Western Australia",
+    "latitude": -31.95,
+    "longitude": 115.86
   }
 ]

@@ -7,7 +7,10 @@
   "categories": [
     "politics"
   ],
-  "locations": [],
+  "locations": [
+    "New Jersey",
+    "Virginia"
+  ],
   "imageUrl": "https://images.wsj.net/im-59333937?width=780&size=1.5",
   "featured": false,
   "published": true

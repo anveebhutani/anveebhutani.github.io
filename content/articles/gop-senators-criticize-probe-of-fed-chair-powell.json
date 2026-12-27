@@ -8,7 +8,9 @@
     "politics",
     "business"
   ],
-  "locations": [],
+  "locations": [
+    "Washington, D.C."
+  ],
   "imageUrl": "https://images.wsj.net/im-44218097?width=780&size=1.5",
   "featured": false,
   "published": true

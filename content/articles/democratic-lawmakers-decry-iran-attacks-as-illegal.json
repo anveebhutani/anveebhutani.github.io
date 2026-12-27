@@ -5,10 +5,11 @@
   "publication": "The Wall Street Journal",
   "date": "2026-02-28",
   "categories": [
-    "politics",
-    "international"
+    "politics"
   ],
-  "locations": [],
+  "locations": [
+    "Washington, D.C."
+  ],
   "imageUrl": "https://images.wsj.net/im-16682753?width=780&size=1.5",
   "featured": false,
   "published": true
